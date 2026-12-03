@@ -1,18 +1,5 @@
-# EduCampus — plateforme pédagogique (IT 211, Django)
+# EduCampus — plateforme pédagogique
 
-Suite du projet `gestion_yas` : le système d'authentification réalisé avec le guide IT211
-(inscription, connexion, déconnexion POST, espace protégé) est conservé et sert de point d'entrée unique.
-Après connexion, la plateforme détecte le profil (administrateur, enseignant, étudiant) et n'affiche
-que les informations et actions autorisées. Toutes les restrictions sont appliquées **côté serveur**.
-
-## Prérequis
-
-- Python 3.12 ou plus récent (exigé par Django 6.1 ; testé avec Python 3.13)
-- pip ; aucun autre service : la base par défaut est SQLite
-
-## Installation rapide (Windows)
-
-Double-cliquez sur `installer.bat` (une seule fois : crée le venv, installe Django, prépare la base et la démo), puis sur `lancer.bat` à chaque utilisation. Sous Linux/macOS : `./installer.sh` puis `./lancer.sh`.
 
 ## Installation manuelle
 
@@ -68,7 +55,7 @@ Autres comptes : `a.folly` (enseignante), `k.amegah`, `e.dossou`, `m.tchalla`, `
 ## Tests
 
 ```bash
-python manage.py test        # 53 tests : les 9 scénarios du sujet + validations
+python manage.py test       
 ```
 
 ## Fonctionnalités
