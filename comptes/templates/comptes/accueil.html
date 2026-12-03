@@ -1,0 +1,38 @@
+{% extends 'layouts/public.html' %}
+{% load ui %}
+{% block title %}Accueil{% endblock %}
+{% block public_content %}
+<section class="tableau-noir accueil-hero">
+    <div>
+        <h1>Vos cours, vos notes et vos annonces, au même endroit.</h1>
+        <p>{{ PLATEFORME_NOM }} réunit étudiants, enseignants et administration autour des filières et des cours. Chacun se connecte avec le même compte et retrouve uniquement ce qui le concerne.</p>
+        <div class="accueil-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'tableau_de_bord' %}" class="btn btn-primaire">Accéder à mon espace</a>
+            {% else %}
+                <a href="{% url 'connexion' %}" class="btn btn-primaire">Se connecter</a>
+                <a href="{% url 'inscription' %}" class="btn btn-secondaire">Créer un compte</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="ecriture-craie" aria-label="La plateforme en chiffres">
+        <div><strong>{{ chiffres.filieres }}</strong><span>filière{{ chiffres.filieres|pluralize }} ouverte{{ chiffres.filieres|pluralize }}</span></div>
+        <div><strong>{{ chiffres.cours }}</strong><span>cours actif{{ chiffres.cours|pluralize }}</span></div>
+        <div><strong>{{ chiffres.enseignants }}</strong><span>enseignant{{ chiffres.enseignants|pluralize }}</span></div>
+    </div>
+</section>
+<section class="profils">
+    <div>
+        <h2>{% icone 'etudiants' 22 %} Étudiants</h2>
+        <p>Consultez les cours de votre filière, inscrivez-vous et suivez vos notes au fil des devoirs, examens et projets.</p>
+    </div>
+    <div>
+        <h2>{% icone 'enseignants' 22 %} Enseignants</h2>
+        <p>Retrouvez les cours qui vous sont affectés, la liste de vos étudiants, et saisissez les notes de vos évaluations.</p>
+    </div>
+    <div>
+        <h2>{% icone 'bouclier' 22 %} Administration</h2>
+        <p>Organisez filières, cours, profils et inscriptions, et publiez les annonces destinées à chaque public.</p>
+    </div>
+</section>
+{% endblock %}

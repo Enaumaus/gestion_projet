@@ -1,0 +1,46 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Annonces{% endblock %}
+{% block fil %}Annonces{% endblock %}
+{% block content %}
+<div class="page-entete">
+    <div><h1>Annonces</h1><p>{% if est_admin %}Toutes les annonces, y compris les brouillons et les annonces programmées.{% else %}Les informations publiées par l'administration à votre intention.{% endif %}</p></div>
+    {% if est_admin %}<a href="{% url 'annonces:ajouter' %}" class="btn btn-primaire">{% icone 'plus' 16 %} Nouvelle annonce</a>{% endif %}
+</div>
+<section class="panneau">
+    <form method="GET" class="filtres" data-sans-chargement>
+        <label class="champ-recherche">{% icone 'recherche' 16 %}<span class="sr-only">Rechercher</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Rechercher une annonce"></label>
+        {% if est_admin %}
+        <select name="cible" aria-label="Destinataires" onchange="this.form.submit()">
+            <option value="">Tous les destinataires</option>
+            {% for v, l in cibles %}<option value="{{ v }}" {% if request.GET.cible == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+        <select name="etat" aria-label="État" onchange="this.form.submit()">
+            <option value="">Tous les états</option>
+            <option value="publiee" {% if request.GET.etat == 'publiee' %}selected{% endif %}>Publiées</option>
+            <option value="brouillon" {% if request.GET.etat == 'brouillon' %}selected{% endif %}>Brouillons</option>
+        </select>
+        {% endif %}
+        <button type="submit" class="btn btn-secondaire">Filtrer</button>
+        {% if request.GET.q or request.GET.cible or request.GET.etat %}<a href="{% url 'annonces:liste' %}" class="btn btn-fantome">Réinitialiser</a>{% endif %}
+    </form>
+    {% for a in annonces %}
+        <a href="{{ a.get_absolute_url }}" class="annonce">
+            <h3>{% if a.epinglee %}{% icone 'epingle' 15 %}{% endif %}{{ a.titre }}</h3>
+            <div class="annonce-meta">
+                <span>{{ a.date_publication|date:"j F Y à H:i" }}</span>
+                <span>Pour : {{ a.get_cible_display|lower }}</span>
+                {% if est_admin %}{% if not a.publiee %}<span class="badge badge-off">Brouillon</span>{% elif a.date_publication > now %}<span class="badge badge-alerte">Programmée</span>{% endif %}{% endif %}
+            </div>
+            <p class="annonce-extrait">{{ a.contenu }}</p>
+        </a>
+    {% empty %}
+        {% if request.GET.q or request.GET.cible or request.GET.etat %}
+            {% include 'partials/etat_vide.html' with titre_vide="Aucun résultat" texte_vide="Aucune annonce ne correspond à ces critères." icone_vide='recherche' %}
+        {% else %}
+            {% include 'partials/etat_vide.html' with titre_vide="Aucune annonce" texte_vide="Aucune annonce n'a été publiée pour le moment." icone_vide='annonces' %}
+        {% endif %}
+    {% endfor %}
+    {% include 'partials/pagination.html' %}
+</section>
+{% endblock %}

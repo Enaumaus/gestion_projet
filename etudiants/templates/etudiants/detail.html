@@ -1,0 +1,58 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{{ etudiant.nom_complet }}{% endblock %}
+{% block fil %}Étudiants · {{ etudiant.nom_complet }}{% endblock %}
+{% block content %}
+{% if not est_etudiant %}<a href="{% url 'etudiants:liste' %}" class="lien-retour">{% icone 'retour' 16 %} Liste des étudiants</a>{% endif %}
+<div class="page-entete">
+    <div><h1>{{ etudiant.nom_complet }}</h1><p><span class="code">{{ etudiant.matricule }}</span> · {{ etudiant.filiere.intitule }}</p></div>
+    {% if est_admin %}
+    <div class="page-actions">
+        <a href="{% url 'inscriptions:ajouter' %}?etudiant={{ etudiant.pk }}" class="btn btn-secondaire">{% icone 'plus' 16 %} Inscrire à un cours</a>
+        <a href="{% url 'etudiants:modifier' etudiant.pk %}" class="btn btn-secondaire">{% icone 'modifier' 16 %} Modifier</a>
+        <a href="{% url 'etudiants:supprimer' etudiant.pk %}" class="btn btn-secondaire">{% icone 'supprimer' 16 %} Supprimer</a>
+    </div>
+    {% endif %}
+</div>
+<div class="grille-2">
+    <div class="colonne">
+        <section class="panneau">
+            <div class="panneau-entete"><div><h2>Inscriptions</h2>{% if est_enseignant %}<p>Limitées à vos cours</p>{% endif %}</div></div>
+            {% if inscriptions %}
+            <table class="donnees empilable">
+                <thead><tr><th>Cours</th><th>Enseignant</th><th>Depuis le</th></tr></thead>
+                <tbody>{% for i in inscriptions %}
+                <tr><td data-label="Cours"><a class="cellule-principale" href="{{ i.cours.get_absolute_url }}">{{ i.cours.intitule }}</a><span class="sous-ligne">{{ i.cours.code }}</span></td><td data-label="Enseignant">{{ i.cours.enseignant.nom_complet }}</td><td data-label="Depuis le">{{ i.date_inscription|date:"d/m/Y" }}</td></tr>
+                {% endfor %}</tbody>
+            </table>
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Aucune inscription" texte_vide="Cet étudiant n'est inscrit à aucun cours." icone_vide='inscriptions' %}
+            {% endif %}
+        </section>
+        <section class="panneau">
+            <div class="panneau-entete"><div><h2>Notes</h2>{% if est_enseignant %}<p>Limitées à vos cours</p>{% endif %}</div></div>
+            {% if notes %}
+            <table class="donnees empilable">
+                <thead><tr><th>Évaluation</th><th>Date</th><th class="num">Note</th></tr></thead>
+                <tbody>{% for n in notes %}
+                <tr><td data-label="Évaluation"><span class="cellule-principale">{{ n.evaluation.intitule }}</span><span class="sous-ligne">{{ n.evaluation.cours.code }} · {{ n.evaluation.get_type_display }}</span></td><td data-label="Date">{{ n.evaluation.date|date:"d/m/Y" }}</td><td data-label="Note" class="num"><span class="note {{ n.valeur|classe_note:n.evaluation.bareme }}">{{ n.valeur|floatformat:"-2" }}/{{ n.evaluation.bareme }}</span></td></tr>
+                {% endfor %}</tbody>
+            </table>
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Aucune note" texte_vide="Aucune note n'a encore été saisie." icone_vide='notes' %}
+            {% endif %}
+        </section>
+    </div>
+    <section class="panneau">
+        <div class="panneau-entete"><h2>Informations</h2></div>
+        <div class="panneau-corps">
+            <dl class="def">
+                <dt>Compte</dt><dd>@{{ etudiant.user.username }}</dd>
+                <dt>Email</dt><dd>{{ etudiant.email|default:"Non renseigné" }}</dd>
+                <dt>Filière</dt><dd>{{ etudiant.filiere }}</dd>
+                <dt>Inscrit(e) le</dt><dd>{{ etudiant.date_inscription|date:"j F Y" }}</dd>
+            </dl>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% load ui %}
+<section class="panneau">
+    <div class="panneau-entete"><h2>Annonces</h2><a href="{% url 'annonces:liste' %}" class="btn btn-fantome btn-sm">Tout voir</a></div>
+    {% for a in annonces %}
+        <a href="{{ a.get_absolute_url }}" class="annonce">
+            <h3>{% if a.epinglee %}{% icone 'epingle' 15 %}{% endif %}{{ a.titre }}</h3>
+            <div class="annonce-meta"><span>{{ a.date_publication|date:"j M Y" }}</span>{% if not a.publiee %}<span class="badge badge-off">Brouillon</span>{% endif %}</div>
+            <p class="annonce-extrait">{{ a.contenu }}</p>
+        </a>
+    {% empty %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucune annonce" texte_vide="Les informations de l'administration apparaîtront ici." icone_vide='annonces' %}
+    {% endfor %}
+</section>

@@ -1,0 +1,71 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Tableau de bord{% endblock %}
+{% block fil %}Tableau de bord · Étudiant{% endblock %}
+{% block content %}
+<section class="identite">
+    <span class="avatar avatar-grand">{{ user|initiales }}</span>
+    <div><h1>Bonjour, {{ user.first_name|default:user.username }}</h1><p>{{ etudiant.filiere.intitule }}</p></div>
+    <dl class="identite-infos">
+        <div><dt>Matricule</dt><dd>{{ etudiant.matricule }}</dd></div>
+        <div><dt>Cours suivis</dt><dd class="nombre">{{ mes_cours|length }} / {{ cours_filiere|length }}</dd></div>
+        <div><dt>Moyenne générale</dt><dd class="nombre">{% if moyenne is None %}—{% else %}{{ moyenne|floatformat:2 }} / 20{% endif %}</dd></div>
+    </dl>
+</section>
+
+<div class="grille-2">
+    <div class="colonne">
+        <section class="panneau">
+            <div class="panneau-entete"><div><h2>Cours de ma filière</h2><p>{{ etudiant.filiere.code }} · {{ cours_filiere|length }} cours</p></div><a href="{% url 'cours:liste' %}" class="btn btn-fantome btn-sm">Tout voir</a></div>
+            {% if cours_filiere %}
+            <div class="table-defile">
+            <table class="donnees empilable">
+                <thead><tr><th>Cours</th><th>Enseignant</th><th>Inscription</th></tr></thead>
+                <tbody>
+                {% for c in cours_filiere|slice:":6" %}
+                <tr>
+                    <td data-label="Cours"><a class="cellule-principale" href="{{ c.get_absolute_url }}">{{ c.intitule }}</a><span class="sous-ligne">{{ c.code }} · {{ c.volume_horaire }} h</span></td>
+                    <td data-label="Enseignant">{{ c.enseignant.nom_complet }}</td>
+                    <td data-label="Inscription">{% if c.pk in inscrit_ids %}<span class="badge badge-ok">Inscrit(e)</span>{% else %}<a href="{{ c.get_absolute_url }}" class="badge badge-alerte">Non inscrit(e)</a>{% endif %}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Aucun cours ouvert" texte_vide="Aucun cours actif n'est encore proposé dans votre filière." icone_vide='cours' %}
+            {% endif %}
+        </section>
+        <section class="panneau">
+            <div class="panneau-entete"><h2>Dernières notes</h2><a href="{% url 'evaluations:mes_notes' %}" class="btn btn-fantome btn-sm">Mon relevé</a></div>
+            {% if notes %}
+            <ul class="liste">
+                {% for n in notes %}
+                <li>
+                    <div><span class="liste-titre">{{ n.evaluation.intitule }}</span><span class="sous-ligne">{{ n.evaluation.cours.code }} · {{ n.evaluation.get_type_display }} · {{ n.evaluation.date|date:"j M Y" }}</span></div>
+                    <span class="note {{ n.valeur|classe_note:n.evaluation.bareme }}">{{ n.valeur|floatformat:"-2" }}/{{ n.evaluation.bareme }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Pas encore de note" texte_vide="Vos notes apparaîtront ici dès que vos enseignants les auront saisies." icone_vide='notes' %}
+            {% endif %}
+        </section>
+    </div>
+    <div class="colonne">
+        <section class="panneau">
+            <div class="panneau-entete"><h2>Mes enseignants</h2></div>
+            {% if enseignants %}
+            <ul class="liste">
+                {% for e in enseignants %}
+                <li><div><span class="liste-titre">{{ e.nom_complet }}</span><span class="sous-ligne">{{ e.specialite }}</span></div>{% if e.email %}<a href="mailto:{{ e.email }}" class="btn btn-fantome btn-icone" title="Écrire à {{ e.nom_complet }}">{% icone 'mail' 16 %}<span class="sr-only">Écrire</span></a>{% endif %}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Aucun enseignant" texte_vide="Inscrivez-vous à un cours pour voir vos enseignants." icone_vide='enseignants' %}
+            {% endif %}
+        </section>
+        {% include 'comptes/_annonces_recentes.html' %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load ui %}
+<div class="etat-vide">
+    {% icone icone_vide|default:'vide' 44 %}
+    <h3>{{ titre_vide }}</h3>
+    {% if texte_vide %}<p>{{ texte_vide }}</p>{% endif %}
+    {% if lien_vide %}<a href="{{ lien_vide }}" class="btn btn-primaire">{% icone 'plus' 16 %} {{ libelle_vide }}</a>{% endif %}
+</div>

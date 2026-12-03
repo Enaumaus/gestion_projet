@@ -1,0 +1,9 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+    <span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} résultat{{ page_obj.paginator.count|pluralize }}</span>
+    <span>
+        {% if page_obj.has_previous %}<a class="btn btn-secondaire btn-sm" href="{% querystring page=page_obj.previous_page_number %}">Précédente</a>{% else %}<span class="btn btn-secondaire btn-sm" aria-disabled="true">Précédente</span>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-secondaire btn-sm" href="{% querystring page=page_obj.next_page_number %}">Suivante</a>{% else %}<span class="btn btn-secondaire btn-sm" aria-disabled="true">Suivante</span>{% endif %}
+    </span>
+</nav>
+{% endif %}

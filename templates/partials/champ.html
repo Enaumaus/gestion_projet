@@ -1,0 +1,14 @@
+{% if field.is_hidden %}{{ field }}{% elif field.widget_type == 'checkbox' %}
+<div class="champ champ-large champ-case">
+    {{ field }}
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.help_text %}<span class="aide">{{ field.help_text|safe }}</span>{% endif %}</label>
+    {{ field.errors }}
+</div>
+{% else %}
+<div class="champ {% if field.widget_type == 'textarea' or large %}champ-large{% endif %} {% if field.errors %}en-erreur{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="requis" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<span class="aide">{{ field.help_text|safe }}</span>{% endif %}
+    {{ field.errors }}
+</div>
+{% endif %}

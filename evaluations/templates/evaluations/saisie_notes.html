@@ -1,0 +1,35 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Saisie des notes{% endblock %}
+{% block fil %}Évaluations · Saisie des notes{% endblock %}
+{% block content %}
+<a href="{{ evaluation.get_absolute_url }}" class="lien-retour">{% icone 'retour' 16 %} {{ evaluation.intitule }}</a>
+<div class="page-entete">
+    <div><h1>Saisie des notes</h1><p>{{ evaluation.intitule }} · {{ evaluation.cours.code }} · notes de 0 à {{ evaluation.bareme }}. Laissez une case vide si l'étudiant n'a pas encore de note ; videz-la pour effacer une note.</p></div>
+</div>
+<form method="POST" class="panneau" novalidate>
+    {% csrf_token %}
+    {% if form.lignes %}
+    <div class="table-defile">
+    <table class="donnees empilable">
+        <thead><tr><th>Étudiant</th><th>Note sur {{ evaluation.bareme }}</th><th>Commentaire</th></tr></thead>
+        <tbody>
+        {% for l in form.lignes %}
+        <tr>
+            <td data-label="Étudiant"><span class="cellule-principale">{{ l.etudiant.nom_complet }}</span><span class="sous-ligne">{{ l.etudiant.matricule }}</span></td>
+            <td data-label="Note"><label for="{{ l.note.id_for_label }}" class="sr-only">{{ l.note.label }}</label>{% if l.note.errors %}<input type="number" name="{{ l.note.html_name }}" id="{{ l.note.id_for_label }}" value="{{ l.note.value|default_if_none:'' }}" step="0.25" class="input-note en-erreur" aria-invalid="true">{{ l.note.errors }}{% else %}{{ l.note }}{% endif %}</td>
+            <td data-label="Commentaire"><label for="{{ l.commentaire.id_for_label }}" class="sr-only">Commentaire pour {{ l.etudiant.nom_complet }}</label>{{ l.commentaire }}{{ l.commentaire.errors }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <div class="panneau-corps form-actions" style="margin-top: 0;">
+        <button type="submit" class="btn btn-primaire">Enregistrer les notes</button>
+        <a href="{{ evaluation.get_absolute_url }}" class="btn btn-secondaire">Annuler</a>
+    </div>
+    {% else %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun étudiant inscrit" texte_vide="Aucun étudiant n'est inscrit à ce cours : il n'y a pas de note à saisir." icone_vide='etudiants' %}
+    {% endif %}
+</form>
+{% endblock %}

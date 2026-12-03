@@ -1,0 +1,39 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{{ evaluation.intitule }}{% endblock %}
+{% block fil %}Évaluations · {{ evaluation.intitule }}{% endblock %}
+{% block content %}
+<a href="{% url 'evaluations:liste' %}" class="lien-retour">{% icone 'retour' 16 %} Toutes les évaluations</a>
+<div class="page-entete">
+    <div><h1>{{ evaluation.intitule }}</h1><p><span class="badge badge-info">{{ evaluation.get_type_display }}</span> · <a href="{{ evaluation.cours.get_absolute_url }}">{{ evaluation.cours.code }} — {{ evaluation.cours.intitule }}</a> · {{ evaluation.date|date:"j F Y" }} · sur {{ evaluation.bareme }}</p></div>
+    <div class="page-actions">
+        <a href="{% url 'evaluations:modifier' evaluation.pk %}" class="btn btn-secondaire">{% icone 'modifier' 16 %} Modifier</a>
+        <a href="{% url 'evaluations:supprimer' evaluation.pk %}" class="btn btn-secondaire">{% icone 'supprimer' 16 %} Supprimer</a>
+        <a href="{% url 'evaluations:saisie_notes' evaluation.pk %}" class="btn btn-primaire">{% icone 'notes' 16 %} Saisir les notes</a>
+    </div>
+</div>
+<div class="bande">
+    <div class="bande-item"><div class="bande-valeur">{{ stats.nb }}/{{ nb_inscrits }}</div><div class="bande-libelle">Notes saisies</div></div>
+    <div class="bande-item"><div class="bande-valeur">{% if stats.moyenne is not None %}{{ stats.moyenne|floatformat:2 }}{% else %}—{% endif %}</div><div class="bande-libelle">Moyenne / {{ evaluation.bareme }}</div></div>
+    <div class="bande-item"><div class="bande-valeur">{% if stats.mini is not None %}{{ stats.mini|floatformat:"-2" }} – {{ stats.maxi|floatformat:"-2" }}{% else %}—{% endif %}</div><div class="bande-libelle">Note la plus basse et la plus haute</div></div>
+    <div class="bande-item"><div class="bande-valeur">{{ nb_reussite }}</div><div class="bande-libelle">Au-dessus de la moyenne</div></div>
+</div>
+<section class="panneau">
+    <div class="panneau-entete"><h2>Relevé des notes</h2></div>
+    {% if lignes %}
+    <table class="donnees empilable">
+        <thead><tr><th>Étudiant</th><th>Matricule</th><th>Commentaire</th><th class="num">Note</th></tr></thead>
+        <tbody>{% for l in lignes %}
+        <tr>
+            <td data-label="Étudiant"><a class="cellule-principale" href="{{ l.etudiant.get_absolute_url }}">{{ l.etudiant.nom_complet }}</a></td>
+            <td data-label="Matricule"><span class="code">{{ l.etudiant.matricule }}</span></td>
+            <td data-label="Commentaire" class="muet">{{ l.note.commentaire|default:"—" }}</td>
+            <td data-label="Note" class="num">{% if l.note %}<span class="note {{ l.note.valeur|classe_note:evaluation.bareme }}">{{ l.note.valeur|floatformat:"-2" }}/{{ evaluation.bareme }}</span>{% else %}<span class="note note-vide">Non saisie</span>{% endif %}</td>
+        </tr>
+        {% endfor %}</tbody>
+    </table>
+    {% else %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun étudiant inscrit" texte_vide="Les notes se saisissent pour les étudiants inscrits au cours. Aucun n'est inscrit pour l'instant." icone_vide='etudiants' %}
+    {% endif %}
+</section>
+{% endblock %}

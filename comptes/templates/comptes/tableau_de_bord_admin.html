@@ -1,0 +1,56 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Tableau de bord{% endblock %}
+{% block fil %}Tableau de bord · Administration{% endblock %}
+{% block content %}
+<div class="page-entete">
+    <div><h1>Bonjour, {{ user.first_name|default:user.username }}</h1><p>Vue d'ensemble de l'établissement.</p></div>
+    <div class="page-actions">
+        <a href="{% url 'etudiants:ajouter' %}" class="btn btn-secondaire">{% icone 'plus' 16 %} Étudiant</a>
+        <a href="{% url 'cours:ajouter' %}" class="btn btn-secondaire">{% icone 'plus' 16 %} Cours</a>
+        <a href="{% url 'annonces:ajouter' %}" class="btn btn-primaire">{% icone 'annonces' 16 %} Publier une annonce</a>
+    </div>
+</div>
+
+<div class="bande">
+    <a class="bande-item" href="{% url 'etudiants:liste' %}"><div class="bande-valeur">{{ indicateurs.etudiants }}</div><div class="bande-libelle">{% icone 'etudiants' 15 %} Étudiants</div></a>
+    <a class="bande-item" href="{% url 'filiere:liste' %}"><div class="bande-valeur">{{ indicateurs.filieres }}</div><div class="bande-libelle">{% icone 'filiere' 15 %} Filières</div></a>
+    <a class="bande-item" href="{% url 'cours:liste' %}"><div class="bande-valeur">{{ indicateurs.cours }}</div><div class="bande-libelle">{% icone 'cours' 15 %} Cours</div></a>
+    <a class="bande-item" href="{% url 'enseignants:liste' %}"><div class="bande-valeur">{{ indicateurs.enseignants }}</div><div class="bande-libelle">{% icone 'enseignants' 15 %} Enseignants</div></a>
+    <a class="bande-item" href="{% url 'inscriptions:liste' %}"><div class="bande-valeur">{{ indicateurs.inscriptions }}</div><div class="bande-libelle">{% icone 'inscriptions' 15 %} Inscriptions</div></a>
+</div>
+
+{% if comptes_en_attente or cours_sans_inscrit %}
+<div class="messages">
+    {% if comptes_en_attente %}<div class="message message-info">{% icone 'profil' %}<span>{{ comptes_en_attente }} compte{{ comptes_en_attente|pluralize }} créé{{ comptes_en_attente|pluralize }} via l'inscription attend{{ comptes_en_attente|pluralize:"ent" }} un profil. <a href="{% url 'etudiants:ajouter' %}">Associer un profil étudiant</a></span></div>{% endif %}
+    {% if cours_sans_inscrit %}<div class="message message-info">{% icone 'cours' %}<span>{{ cours_sans_inscrit }} cours actif{{ cours_sans_inscrit|pluralize }} sans aucun inscrit. <a href="{% url 'inscriptions:ajouter' %}">Inscrire des étudiants</a></span></div>{% endif %}
+</div>
+{% endif %}
+
+<div class="grille-2">
+    <section class="panneau">
+        <div class="panneau-entete"><div><h2>Filières</h2><p>Répartition des cours et des étudiants</p></div><a href="{% url 'filiere:ajouter' %}" class="btn btn-fantome btn-sm">{% icone 'plus' 15 %} Nouvelle filière</a></div>
+        {% if filieres %}
+        <div class="table-defile">
+        <table class="donnees empilable">
+            <thead><tr><th>Filière</th><th>Statut</th><th class="num">Cours</th><th class="num">Étudiants</th></tr></thead>
+            <tbody>
+            {% for f in filieres %}
+                <tr>
+                    <td data-label="Filière"><a class="cellule-principale" href="{{ f.get_absolute_url }}">{{ f.intitule }}</a><span class="sous-ligne">{{ f.code }}</span></td>
+                    <td data-label="Statut">{% if f.est_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-off">Inactive</span>{% endif %}</td>
+                    <td data-label="Cours" class="num">{{ f.nb_cours }}</td>
+                    <td data-label="Étudiants" class="num">{{ f.nb_etudiants }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}
+            {% url 'filiere:ajouter' as lien %}
+            {% include 'partials/etat_vide.html' with titre_vide="Aucune filière" texte_vide="Commencez par créer une filière : les cours et les étudiants y seront rattachés." lien_vide=lien libelle_vide="Créer une filière" icone_vide='filiere' %}
+        {% endif %}
+    </section>
+    {% include 'comptes/_annonces_recentes.html' %}
+</div>
+{% endblock %}

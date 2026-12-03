@@ -1,0 +1,43 @@
+{% extends 'layouts/base.html' %}
+{% load ui %}
+{% block title %}Connexion{% endblock %}
+{% block body %}
+<div class="auth">
+    {% include 'comptes/_panneau_auth.html' with accroche="Bon retour parmi nous." detail="Connectez-vous pour retrouver votre tableau de bord, vos cours et les dernières annonces." %}
+    <main class="auth-formulaire">
+        <div class="auth-boite">
+            {% include 'partials/messages.html' %}
+            <h1>Connexion</h1>
+            <p>Saisissez vos identifiants.</p>
+            {% if form.errors %}
+                <div class="alerte" role="alert">Nom d'utilisateur ou mot de passe incorrect. Vérifiez la saisie, en respectant les majuscules.</div>
+            {% elif next and not user.is_authenticated %}
+                <div class="alerte alerte-info">Cette page est réservée aux utilisateurs connectés.</div>
+            {% endif %}
+            <form method="POST" data-connexion novalidate>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                {% for field in form %}
+                <div class="champ">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primaire btn-bloc" style="margin-top: 20px;">Se connecter</button>
+            </form>
+            <p class="auth-bas">Pas encore de compte ? <a href="{% url 'inscription' %}">Créer un compte</a></p>
+            {% if AFFICHER_COMPTES_DEMO %}
+            <div class="demo">
+                <strong>Comptes de démonstration</strong>
+                <table>
+                    <tr><td><button type="button" data-demo="admin" data-mdp="Admin@2026">admin</button></td><td>Administrateur</td></tr>
+                    <tr><td><button type="button" data-demo="k.mensah" data-mdp="Demo@2026">k.mensah</button></td><td>Enseignant</td></tr>
+                    <tr><td><button type="button" data-demo="a.koffi" data-mdp="Demo@2026">a.koffi</button></td><td>Étudiante, Génie logiciel</td></tr>
+                    <tr><td><button type="button" data-demo="y.agbeko" data-mdp="Demo@2026">y.agbeko</button></td><td>Étudiant, Réseaux</td></tr>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+{% endblock %}

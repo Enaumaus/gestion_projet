@@ -1,0 +1,15 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Tableau de bord{% endblock %}
+{% block fil %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-entete"><div><h1>Bienvenue, {{ user.first_name|default:user.username }}</h1></div></div>
+<div class="grille-2">
+    <section class="panneau panneau-corps">
+        <span class="badge badge-alerte" style="margin-bottom: 12px;">{% icone 'horloge' 14 %} Compte en attente</span>
+        <h2>Votre compte doit être rattaché à un profil</h2>
+        <p class="muet" style="margin-top: 8px; max-width: 60ch;">Votre compte est créé, mais il n'est pas encore associé à un profil étudiant ou enseignant. Communiquez votre nom d'utilisateur <strong>{{ user.username }}</strong> à l'administration : vos cours et vos notes apparaîtront ici dès l'association.</p>
+    </section>
+    {% include 'comptes/_annonces_recentes.html' %}
+</div>
+{% endblock %}

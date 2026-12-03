@@ -1,0 +1,68 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Tableau de bord{% endblock %}
+{% block fil %}Tableau de bord · Enseignant{% endblock %}
+{% block content %}
+<section class="identite">
+    <span class="avatar avatar-grand">{{ user|initiales }}</span>
+    <div><h1>Bonjour, {{ user.first_name|default:user.username }}</h1><p>{{ enseignant.specialite }}</p></div>
+    <dl class="identite-infos">
+        <div><dt>Cours affectés</dt><dd class="nombre">{{ cours|length }}</dd></div>
+        <div><dt>Étudiants suivis</dt><dd class="nombre">{{ nb_etudiants }}</dd></div>
+        <div><dt>Matricule</dt><dd>{{ enseignant.matricule }}</dd></div>
+    </dl>
+</section>
+
+{% if a_completer %}
+<div class="messages">
+    {% for ev in a_completer %}
+    <div class="message message-info">{% icone 'evaluations' %}<span>{{ ev.intitule }} ({{ ev.cours.code }}) : {{ ev.nb_notes }} note{{ ev.nb_notes|pluralize }} sur {{ ev.nb_inscrits }} inscrit{{ ev.nb_inscrits|pluralize }}. <a href="{% url 'evaluations:saisie_notes' ev.pk %}">Compléter la saisie</a></span></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="grille-2">
+    <div class="colonne">
+        <section class="panneau">
+            <div class="panneau-entete"><div><h2>Mes cours</h2><p>Les cours dont vous êtes responsable</p></div><a href="{% url 'evaluations:ajouter' %}" class="btn btn-primaire btn-sm">{% icone 'plus' 15 %} Nouvelle évaluation</a></div>
+            {% if cours %}
+            <div class="table-defile">
+            <table class="donnees empilable">
+                <thead><tr><th>Cours</th><th>Filière</th><th class="num">Inscrits</th><th class="num">Évaluations</th><th></th></tr></thead>
+                <tbody>
+                {% for c in cours %}
+                <tr>
+                    <td data-label="Cours"><a class="cellule-principale" href="{{ c.get_absolute_url }}">{{ c.intitule }}</a><span class="sous-ligne">{{ c.code }} · {{ c.volume_horaire }} h</span></td>
+                    <td data-label="Filière">{{ c.filiere.code }}</td>
+                    <td data-label="Inscrits" class="num">{{ c.nb_inscrits }}</td>
+                    <td data-label="Évaluations" class="num">{{ c.nb_evaluations }}</td>
+                    <td class="actions"><a href="{% url 'evaluations:ajouter' %}?cours={{ c.pk }}" class="btn btn-fantome btn-sm">Évaluer</a></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Aucun cours affecté" texte_vide="L'administration ne vous a pas encore affecté de cours." icone_vide='cours' %}
+            {% endif %}
+        </section>
+        <section class="panneau">
+            <div class="panneau-entete"><h2>Dernières évaluations</h2><a href="{% url 'evaluations:liste' %}" class="btn btn-fantome btn-sm">Tout voir</a></div>
+            {% if evaluations %}
+            <ul class="liste">
+                {% for ev in evaluations %}
+                <li>
+                    <div><a href="{{ ev.get_absolute_url }}" class="liste-titre">{{ ev.intitule }}</a><span class="sous-ligne">{{ ev.cours.code }} · {{ ev.get_type_display }} · {{ ev.date|date:"j M Y" }}</span></div>
+                    <span class="badge {% if ev.nb_notes >= ev.nb_inscrits and ev.nb_inscrits %}badge-ok{% else %}badge-alerte{% endif %}">{{ ev.nb_notes }}/{{ ev.nb_inscrits }} notes</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+                {% url 'evaluations:ajouter' as lien %}
+                {% include 'partials/etat_vide.html' with titre_vide="Aucune évaluation" texte_vide="Créez un devoir, un examen ou un projet pour saisir des notes." lien_vide=lien libelle_vide="Créer une évaluation" icone_vide='evaluations' %}
+            {% endif %}
+        </section>
+    </div>
+    {% include 'comptes/_annonces_recentes.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'layouts/base.html' %}
+{% load ui %}
+{% block title %}Créer un compte{% endblock %}
+{% block body %}
+<div class="auth">
+    {% include 'comptes/_panneau_auth.html' with accroche="Créez votre compte en une minute." detail="L'administration rattache ensuite votre compte à votre profil étudiant ou enseignant." %}
+    <main class="auth-formulaire">
+        <div class="auth-boite">
+            <h1>Créer un compte</h1>
+            <p>Tous les champs sont obligatoires.</p>
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="errorlist nonfield">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+                <div class="form-grille">
+                    {% include 'partials/champ.html' with field=form.first_name %}
+                    {% include 'partials/champ.html' with field=form.last_name %}
+                    {% include 'partials/champ.html' with field=form.username large=True %}
+                    {% include 'partials/champ.html' with field=form.email large=True %}
+                    {% include 'partials/champ.html' with field=form.password1 large=True %}
+                    {% include 'partials/champ.html' with field=form.password2 large=True %}
+                </div>
+                <button type="submit" class="btn btn-primaire btn-bloc" style="margin-top: 20px;">Créer mon compte</button>
+            </form>
+            <p class="auth-bas">Vous avez déjà un compte ? <a href="{% url 'connexion' %}">Se connecter</a></p>
+        </div>
+    </main>
+</div>
+{% endblock %}

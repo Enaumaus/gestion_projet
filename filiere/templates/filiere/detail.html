@@ -1,0 +1,38 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{{ filiere.intitule }}{% endblock %}
+{% block fil %}Filières · {{ filiere.code }}{% endblock %}
+{% block content %}
+<a href="{% url 'filiere:liste' %}" class="lien-retour">{% icone 'retour' 16 %} Toutes les filières</a>
+<div class="page-entete">
+    <div><h1>{{ filiere.intitule }}</h1><p><span class="code">{{ filiere.code }}</span> · {% if filiere.est_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-off">Inactive</span>{% endif %}</p></div>
+    <div class="page-actions">
+        <a href="{% url 'filiere:modifier' filiere.pk %}" class="btn btn-secondaire">{% icone 'modifier' 16 %} Modifier</a>
+        <a href="{% url 'filiere:supprimer' filiere.pk %}" class="btn btn-secondaire">{% icone 'supprimer' 16 %} Supprimer</a>
+    </div>
+</div>
+{% if filiere.description %}<section class="panneau panneau-corps"><p class="texte-long">{{ filiere.description }}</p></section>{% endif %}
+<div class="grille-2" style="margin-top: 20px;">
+    <section class="panneau">
+        <div class="panneau-entete"><h2>Cours ({{ cours|length }})</h2><a href="{% url 'cours:ajouter' %}?filiere={{ filiere.pk }}" class="btn btn-fantome btn-sm">{% icone 'plus' 15 %} Ajouter un cours</a></div>
+        {% if cours %}
+        <table class="donnees empilable">
+            <thead><tr><th>Cours</th><th>Enseignant</th><th class="num">Inscrits</th></tr></thead>
+            <tbody>{% for c in cours %}
+            <tr><td data-label="Cours"><a class="cellule-principale" href="{{ c.get_absolute_url }}">{{ c.intitule }}</a><span class="sous-ligne">{{ c.code }}{% if not c.est_actif %} · inactif{% endif %}</span></td><td data-label="Enseignant">{{ c.enseignant.nom_complet }}</td><td data-label="Inscrits" class="num">{{ c.nb_inscrits }}</td></tr>
+            {% endfor %}</tbody>
+        </table>
+        {% else %}
+            {% include 'partials/etat_vide.html' with titre_vide="Aucun cours" texte_vide="Cette filière ne propose encore aucun cours." icone_vide='cours' %}
+        {% endif %}
+    </section>
+    <section class="panneau">
+        <div class="panneau-entete"><h2>Étudiants ({{ etudiants|length }})</h2></div>
+        {% if etudiants %}
+        <ul class="liste">{% for e in etudiants %}<li><div><a href="{{ e.get_absolute_url }}" class="liste-titre">{{ e.nom_complet }}</a><span class="sous-ligne">{{ e.matricule }}</span></div></li>{% endfor %}</ul>
+        {% else %}
+            {% include 'partials/etat_vide.html' with titre_vide="Aucun étudiant" texte_vide="Aucun étudiant n'est enrôlé dans cette filière." icone_vide='etudiants' %}
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

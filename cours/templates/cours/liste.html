@@ -1,0 +1,76 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Cours{% endblock %}
+{% block fil %}{% if est_admin %}Gestion académique · Cours{% elif est_enseignant %}Enseignement · Mes cours{% else %}Ma scolarité · Cours de ma filière{% endif %}{% endblock %}
+{% block content %}
+<div class="page-entete">
+    {% if est_admin %}
+        <div><h1>Cours</h1><p>Chaque cours appartient à une filière et a un enseignant responsable.</p></div>
+        <a href="{% url 'cours:ajouter' %}" class="btn btn-primaire">{% icone 'plus' 16 %} Nouveau cours</a>
+    {% elif est_enseignant %}
+        <div><h1>Mes cours</h1><p>Les cours qui vous sont affectés.</p></div>
+    {% else %}
+        <div><h1>Cours de ma filière</h1><p>{{ filiere.intitule }} : inscrivez-vous aux cours que vous suivez.</p></div>
+    {% endif %}
+</div>
+<section class="panneau">
+    <form method="GET" class="filtres" data-sans-chargement>
+        <label class="champ-recherche">{% icone 'recherche' 16 %}<span class="sr-only">Rechercher</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Code ou intitulé du cours"></label>
+        {% if est_admin %}
+        <select name="filiere" aria-label="Filière" onchange="this.form.submit()">
+            <option value="">Toutes les filières</option>
+            {% for f in filieres %}<option value="{{ f.pk }}" {% if request.GET.filiere == f.pk|stringformat:"d" %}selected{% endif %}>{{ f.code }}</option>{% endfor %}
+        </select>
+        <select name="enseignant" aria-label="Enseignant" onchange="this.form.submit()">
+            <option value="">Tous les enseignants</option>
+            {% for e in enseignants %}<option value="{{ e.pk }}" {% if request.GET.enseignant == e.pk|stringformat:"d" %}selected{% endif %}>{{ e.nom_complet }}</option>{% endfor %}
+        </select>
+        <select name="statut" aria-label="Statut" onchange="this.form.submit()">
+            <option value="">Tous les statuts</option>
+            {% for v, l in statuts %}<option value="{{ v }}" {% if request.GET.statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+        {% endif %}
+        <button type="submit" class="btn btn-secondaire">Filtrer</button>
+        {% if request.GET.q or request.GET.filiere or request.GET.enseignant or request.GET.statut %}<a href="{% url 'cours:liste' %}" class="btn btn-fantome">Réinitialiser</a>{% endif %}
+    </form>
+    {% if cours_list %}
+    <div class="table-defile">
+    <table class="donnees empilable">
+        <thead><tr><th>Cours</th>{% if not est_etudiant %}<th>Filière</th>{% endif %}{% if not est_enseignant %}<th>Enseignant</th>{% endif %}<th class="num">Volume</th>{% if est_etudiant %}<th>Inscription</th>{% else %}<th class="num">Inscrits</th><th>Statut</th>{% endif %}{% if est_admin %}<th class="actions">Actions</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for c in cours_list %}
+        <tr>
+            <td data-label="Cours"><a class="cellule-principale" href="{{ c.get_absolute_url }}">{{ c.intitule }}</a><span class="sous-ligne">{{ c.code }}</span></td>
+            {% if not est_etudiant %}<td data-label="Filière">{{ c.filiere.code }}</td>{% endif %}
+            {% if not est_enseignant %}<td data-label="Enseignant">{{ c.enseignant.nom_complet }}</td>{% endif %}
+            <td data-label="Volume" class="num">{{ c.volume_horaire }} h</td>
+            {% if est_etudiant %}
+                <td data-label="Inscription">{% if c.pk in inscrit_ids %}<span class="badge badge-ok">Inscrit(e)</span>{% else %}<span class="badge badge-alerte">Non inscrit(e)</span>{% endif %}</td>
+            {% else %}
+                <td data-label="Inscrits" class="num">{{ c.nb_inscrits }}</td>
+                <td data-label="Statut">{% if c.est_actif %}<span class="badge badge-ok">Actif</span>{% else %}<span class="badge badge-off">Inactif</span>{% endif %}</td>
+            {% endif %}
+            {% if est_admin %}
+            <td class="actions">
+                <a href="{% url 'cours:modifier' c.pk %}" class="btn btn-fantome btn-sm" title="Modifier">{% icone 'modifier' 15 %}<span class="sr-only">Modifier</span></a>
+                <a href="{% url 'cours:supprimer' c.pk %}" class="btn btn-fantome btn-sm" title="Supprimer">{% icone 'supprimer' 15 %}<span class="sr-only">Supprimer</span></a>
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+    {% elif request.GET.q or request.GET.filiere or request.GET.enseignant or request.GET.statut %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun résultat" texte_vide="Aucun cours ne correspond à ces critères." icone_vide='recherche' %}
+    {% elif est_admin %}
+        {% url 'cours:ajouter' as lien %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun cours" texte_vide="Créez un cours en choisissant sa filière et son enseignant." lien_vide=lien libelle_vide="Créer un cours" icone_vide='cours' %}
+    {% elif est_enseignant %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun cours affecté" texte_vide="L'administration ne vous a pas encore affecté de cours." icone_vide='cours' %}
+    {% else %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun cours ouvert" texte_vide="Aucun cours actif n'est proposé dans votre filière pour le moment." icone_vide='cours' %}
+    {% endif %}
+</section>
+{% endblock %}

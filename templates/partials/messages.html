@@ -1,0 +1,11 @@
+{% load ui %}{% if messages %}
+<div class="messages" role="status">
+    {% for message in messages %}
+    <div class="message message-{{ message.tags }}">
+        {% if message.tags == 'error' %}{% icone 'erreur' %}{% else %}{% icone 'succes' %}{% endif %}
+        <span>{{ message }}</span>
+        <button type="button" data-fermer aria-label="Fermer le message">{% icone 'fermer' 16 %}</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

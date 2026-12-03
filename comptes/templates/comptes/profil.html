@@ -1,0 +1,47 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Mon profil{% endblock %}
+{% block fil %}Mon profil{% endblock %}
+{% block content %}
+<div class="page-entete"><div><h1>Mon profil</h1><p>Informations de votre compte et de votre profil.</p></div></div>
+<div class="grille-2">
+    <section class="panneau">
+        <div class="panneau-entete"><h2>Compte</h2><span class="badge badge-info">{{ role_libelle }}</span></div>
+        <div class="panneau-corps">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+                <span class="avatar avatar-grand">{{ user|initiales }}</span>
+                <div><h2>{{ user.get_full_name|default:user.username }}</h2><span class="muet">@{{ user.username }}</span></div>
+            </div>
+            <dl class="def">
+                <dt>Email</dt><dd>{{ user.email|default:"Non renseigné" }}</dd>
+                <dt>Membre depuis</dt><dd>{{ user.date_joined|date:"j F Y" }}</dd>
+                <dt>Dernière connexion</dt><dd>{{ user.last_login|date:"j F Y à H:i"|default:"—" }}</dd>
+                <dt>Statut</dt><dd>{% if user.is_active %}Compte actif{% else %}Compte désactivé{% endif %}</dd>
+            </dl>
+        </div>
+    </section>
+    <section class="panneau">
+        <div class="panneau-entete"><h2>Profil académique</h2></div>
+        <div class="panneau-corps">
+            {% if est_etudiant %}
+                <dl class="def">
+                    <dt>Matricule</dt><dd>{{ user.profil_etudiant.matricule }}</dd>
+                    <dt>Filière</dt><dd>{{ user.profil_etudiant.filiere.intitule }}</dd>
+                    <dt>Inscrit(e) depuis</dt><dd>{{ user.profil_etudiant.date_inscription|date:"j F Y" }}</dd>
+                </dl>
+            {% elif est_enseignant %}
+                <dl class="def">
+                    <dt>Matricule</dt><dd>{{ user.profil_enseignant.matricule }}</dd>
+                    <dt>Spécialité</dt><dd>{{ user.profil_enseignant.specialite }}</dd>
+                    <dt>Téléphone</dt><dd>{{ user.profil_enseignant.telephone|default:"Non renseigné" }}</dd>
+                </dl>
+            {% elif est_admin %}
+                <p class="muet">Compte d'administration : accès à la gestion des filières, cours, profils, inscriptions et annonces.</p>
+            {% else %}
+                <p class="muet">Votre compte n'est encore rattaché à aucun profil. L'administration doit l'associer à votre profil étudiant ou enseignant.</p>
+            {% endif %}
+            <p class="aide" style="margin-top: 18px;">Pour corriger une information, contactez l'administration.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}

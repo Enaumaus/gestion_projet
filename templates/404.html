@@ -1,0 +1,11 @@
+{% extends 'layouts/public.html' %}
+{% load ui %}
+{% block title %}Page introuvable{% endblock %}
+{% block public_content %}
+<div class="refus">
+    <div class="refus-icone" style="background: var(--safran-pale); color: #8a5a00;">{% icone 'recherche' 30 %}</div>
+    <h1>Page introuvable</h1>
+    <p>Cette adresse ne correspond à aucune page, ou l'élément a été supprimé.</p>
+    <a href="{% if user.is_authenticated %}{% url 'tableau_de_bord' %}{% else %}{% url 'accueil' %}{% endif %}" class="btn btn-primaire">Revenir à l'accueil</a>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Enseignants{% endblock %}
+{% block fil %}Gestion académique · Enseignants{% endblock %}
+{% block content %}
+<div class="page-entete">
+    <div><h1>Enseignants</h1><p>Profils enseignants liés à un compte de connexion.</p></div>
+    <a href="{% url 'enseignants:ajouter' %}" class="btn btn-primaire">{% icone 'plus' 16 %} Nouvel enseignant</a>
+</div>
+<section class="panneau">
+    <form method="GET" class="filtres" data-sans-chargement>
+        <label class="champ-recherche">{% icone 'recherche' 16 %}<span class="sr-only">Rechercher</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Nom, matricule ou spécialité"></label>
+        <button type="submit" class="btn btn-secondaire">Rechercher</button>
+        {% if request.GET.q %}<a href="{% url 'enseignants:liste' %}" class="btn btn-fantome">Réinitialiser</a>{% endif %}
+    </form>
+    {% if enseignants %}
+    <div class="table-defile">
+    <table class="donnees empilable">
+        <thead><tr><th>Enseignant</th><th>Matricule</th><th>Spécialité</th><th>Contact</th><th class="num">Cours</th><th class="actions">Actions</th></tr></thead>
+        <tbody>
+        {% for e in enseignants %}
+        <tr>
+            <td data-label="Enseignant"><a class="cellule-principale" href="{{ e.get_absolute_url }}">{{ e.nom_complet }}</a><span class="sous-ligne">@{{ e.user.username }}</span></td>
+            <td data-label="Matricule"><span class="code">{{ e.matricule }}</span></td>
+            <td data-label="Spécialité">{{ e.specialite }}</td>
+            <td data-label="Contact">{{ e.email|default:"—" }}{% if e.telephone %}<span class="sous-ligne">{{ e.telephone }}</span>{% endif %}</td>
+            <td data-label="Cours" class="num">{{ e.nb_cours }}</td>
+            <td class="actions">
+                <a href="{% url 'enseignants:modifier' e.pk %}" class="btn btn-fantome btn-sm" title="Modifier">{% icone 'modifier' 15 %}<span class="sr-only">Modifier</span></a>
+                <a href="{% url 'enseignants:supprimer' e.pk %}" class="btn btn-fantome btn-sm" title="Supprimer">{% icone 'supprimer' 15 %}<span class="sr-only">Supprimer</span></a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+    {% elif request.GET.q %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun résultat" texte_vide="Aucun enseignant ne correspond à cette recherche." icone_vide='recherche' %}
+    {% else %}
+        {% url 'enseignants:ajouter' as lien %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun enseignant" texte_vide="Ajoutez un enseignant pour pouvoir lui affecter des cours." lien_vide=lien libelle_vide="Ajouter un enseignant" icone_vide='enseignants' %}
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{% if est_admin %}Étudiants{% else %}Mes étudiants{% endif %}{% endblock %}
+{% block fil %}{% if est_admin %}Gestion académique · Étudiants{% else %}Enseignement · Mes étudiants{% endif %}{% endblock %}
+{% block content %}
+<div class="page-entete">
+    {% if est_admin %}
+    <div><h1>Étudiants</h1><p>Chaque profil étudiant est lié à un compte et enrôlé dans une filière.</p></div>
+    <a href="{% url 'etudiants:ajouter' %}" class="btn btn-primaire">{% icone 'plus' 16 %} Nouvel étudiant</a>
+    {% else %}
+    <div><h1>Mes étudiants</h1><p>Les étudiants inscrits à au moins un de vos cours.</p></div>
+    {% endif %}
+</div>
+<section class="panneau">
+    <form method="GET" class="filtres" data-sans-chargement>
+        <label class="champ-recherche">{% icone 'recherche' 16 %}<span class="sr-only">Rechercher</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Nom, matricule ou email"></label>
+        {% if filieres %}
+        <select name="filiere" aria-label="Filière" onchange="this.form.submit()">
+            <option value="">Toutes les filières</option>
+            {% for f in filieres %}<option value="{{ f.pk }}" {% if request.GET.filiere == f.pk|stringformat:"d" %}selected{% endif %}>{{ f.code }} — {{ f.intitule }}</option>{% endfor %}
+        </select>
+        {% endif %}
+        {% if mes_cours %}
+        <select name="cours" aria-label="Cours" onchange="this.form.submit()">
+            <option value="">Tous mes cours</option>
+            {% for c in mes_cours %}<option value="{{ c.pk }}" {% if request.GET.cours == c.pk|stringformat:"d" %}selected{% endif %}>{{ c.code }} — {{ c.intitule }}</option>{% endfor %}
+        </select>
+        {% endif %}
+        <button type="submit" class="btn btn-secondaire">Filtrer</button>
+        {% if request.GET.q or request.GET.filiere or request.GET.cours %}<a href="{% url 'etudiants:liste' %}" class="btn btn-fantome">Réinitialiser</a>{% endif %}
+    </form>
+    {% if etudiants %}
+    <div class="table-defile">
+    <table class="donnees empilable">
+        <thead><tr><th>Étudiant</th><th>Matricule</th><th>Filière</th><th>Email</th><th>Inscrit(e) le</th>{% if est_admin %}<th class="actions">Actions</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for e in etudiants %}
+        <tr>
+            <td data-label="Étudiant"><a class="cellule-principale" href="{{ e.get_absolute_url }}">{{ e.nom_complet }}</a></td>
+            <td data-label="Matricule"><span class="code">{{ e.matricule }}</span></td>
+            <td data-label="Filière">{{ e.filiere.code }}</td>
+            <td data-label="Email">{{ e.email|default:"—" }}</td>
+            <td data-label="Inscrit(e) le">{{ e.date_inscription|date:"d/m/Y" }}</td>
+            {% if est_admin %}
+            <td class="actions">
+                <a href="{% url 'etudiants:modifier' e.pk %}" class="btn btn-fantome btn-sm" title="Modifier">{% icone 'modifier' 15 %}<span class="sr-only">Modifier</span></a>
+                <a href="{% url 'etudiants:supprimer' e.pk %}" class="btn btn-fantome btn-sm" title="Supprimer">{% icone 'supprimer' 15 %}<span class="sr-only">Supprimer</span></a>
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+    {% elif request.GET.q or request.GET.filiere or request.GET.cours %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun résultat" texte_vide="Aucun étudiant ne correspond à ces critères." icone_vide='recherche' %}
+    {% elif est_admin %}
+        {% url 'etudiants:ajouter' as lien %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun étudiant" texte_vide="Créez un profil étudiant, ou rattachez un compte déjà inscrit." lien_vide=lien libelle_vide="Ajouter un étudiant" icone_vide='etudiants' %}
+    {% else %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun étudiant inscrit" texte_vide="Aucun étudiant n'est encore inscrit à vos cours." icone_vide='etudiants' %}
+    {% endif %}
+</section>
+{% endblock %}

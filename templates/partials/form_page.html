@@ -1,0 +1,35 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{{ titre }}{% endblock %}
+{% block fil %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="formulaire">
+    {% if retour_url %}<a href="{{ retour_url }}" class="lien-retour">{% icone 'retour' 16 %} Retour</a>{% endif %}
+    <div class="page-entete">
+        <div><h1>{{ titre }}</h1>{% if sous_titre %}<p>{{ sous_titre }}</p>{% endif %}</div>
+    </div>
+    <form method="POST" class="panneau panneau-corps" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="errorlist nonfield">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+        <div class="form-grille">
+            {% for field in form %}
+                {% if field.name == 'first_name' and form.champs_compte %}
+                    <div class="separateur-form"><h3>Identité</h3><span class="aide">Ces informations sont enregistrées sur le compte de connexion.</span></div>
+                {% elif field.name == 'matricule' and form.champs_compte %}
+                    <div class="separateur-form"><h3>Informations académiques</h3></div>
+                {% endif %}
+                {% if field.name == 'compte_existant' %}
+                    <div class="separateur-form" style="border-top: 0; padding-top: 0; margin-top: 0;"><h3>Compte de connexion</h3><span class="aide">Choisissez un compte existant, ou renseignez un identifiant et un mot de passe pour en créer un.</span></div>
+                    {% include 'partials/champ.html' with large=True %}
+                {% else %}
+                    {% include 'partials/champ.html' %}
+                {% endif %}
+            {% endfor %}
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primaire">{{ bouton|default:'Enregistrer' }}</button>
+            {% if retour_url %}<a href="{{ retour_url }}" class="btn btn-secondaire">Annuler</a>{% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

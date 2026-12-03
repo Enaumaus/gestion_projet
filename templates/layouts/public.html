@@ -1,0 +1,20 @@
+{% extends 'layouts/base.html' %}
+{% load ui %}
+{% block body %}
+<div class="public">
+    <header class="public-entete">
+        <a href="{% url 'accueil' %}" class="marque"><span class="marque-logo">E</span><span class="marque-nom">{{ PLATEFORME_NOM }}</span></a>
+        <nav class="public-nav" aria-label="Navigation principale">
+            {% if user.is_authenticated %}
+                <a href="{% url 'tableau_de_bord' %}" class="btn btn-primaire">Mon espace</a>
+            {% else %}
+                <a href="{% url 'connexion' %}" class="btn btn-fantome">Se connecter</a>
+                <a href="{% url 'inscription' %}" class="btn btn-primaire">Créer un compte</a>
+            {% endif %}
+        </nav>
+    </header>
+    {% if messages %}<div style="padding: 16px 6vw 0;">{% include 'partials/messages.html' %}</div>{% endif %}
+    {% block public_content %}{% endblock %}
+    <footer class="public-pied">© 2026 {{ PLATEFORME_NOM }} — plateforme pédagogique, projet IT 211.</footer>
+</div>
+{% endblock %}

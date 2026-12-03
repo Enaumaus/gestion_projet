@@ -1,0 +1,12 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Accès refusé{% endblock %}
+{% block fil %}Accès refusé{% endblock %}
+{% block content %}
+<div class="refus">
+    <div class="refus-icone">{% icone 'cadenas' 30 %}</div>
+    <h1>Accès refusé</h1>
+    <p>{{ exception|default:"Vous n'avez pas les droits nécessaires pour accéder à cette page." }} Si vous pensez qu'il s'agit d'une erreur, contactez l'administration.</p>
+    <a href="{% url 'tableau_de_bord' %}" class="btn btn-primaire">Revenir au tableau de bord</a>
+</div>
+{% endblock %}

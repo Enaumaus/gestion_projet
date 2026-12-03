@@ -1,0 +1,63 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Inscriptions{% endblock %}
+{% block fil %}{% if est_etudiant %}Ma scolarité · Mes inscriptions{% else %}Inscriptions aux cours{% endif %}{% endblock %}
+{% block content %}
+<div class="page-entete">
+    {% if est_etudiant %}
+        <div><h1>Mes inscriptions</h1><p>Les cours auxquels vous êtes inscrit(e).</p></div>
+        <a href="{% url 'cours:liste' %}" class="btn btn-primaire">{% icone 'cours' 16 %} Voir les cours de ma filière</a>
+    {% elif est_enseignant %}
+        <div><h1>Inscriptions à mes cours</h1></div>
+    {% else %}
+        <div><h1>Inscriptions</h1><p>Un étudiant ne peut être inscrit qu'aux cours de sa filière, une seule fois par cours.</p></div>
+        <a href="{% url 'inscriptions:ajouter' %}" class="btn btn-primaire">{% icone 'plus' 16 %} Nouvelle inscription</a>
+    {% endif %}
+</div>
+<section class="panneau">
+    <form method="GET" class="filtres" data-sans-chargement>
+        <label class="champ-recherche">{% icone 'recherche' 16 %}<span class="sr-only">Rechercher</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% if est_etudiant %}Code ou intitulé du cours{% else %}Étudiant, matricule ou cours{% endif %}"></label>
+        {% if filieres %}
+        <select name="filiere" aria-label="Filière" onchange="this.form.submit()">
+            <option value="">Toutes les filières</option>
+            {% for f in filieres %}<option value="{{ f.pk }}" {% if request.GET.filiere == f.pk|stringformat:"d" %}selected{% endif %}>{{ f.code }}</option>{% endfor %}
+        </select>
+        {% endif %}
+        {% if not est_etudiant %}
+        <select name="cours" aria-label="Cours" onchange="this.form.submit()">
+            <option value="">Tous les cours</option>
+            {% for c in cours_filtre %}<option value="{{ c.pk }}" {% if request.GET.cours == c.pk|stringformat:"d" %}selected{% endif %}>{{ c.code }} — {{ c.intitule }}</option>{% endfor %}
+        </select>
+        {% endif %}
+        <button type="submit" class="btn btn-secondaire">Filtrer</button>
+        {% if request.GET.q or request.GET.filiere or request.GET.cours %}<a href="{% url 'inscriptions:liste' %}" class="btn btn-fantome">Réinitialiser</a>{% endif %}
+    </form>
+    {% if inscriptions %}
+    <div class="table-defile">
+    <table class="donnees empilable">
+        <thead><tr>{% if not est_etudiant %}<th>Étudiant</th>{% endif %}<th>Cours</th><th>Filière</th>{% if est_etudiant %}<th>Enseignant</th>{% endif %}<th>Date</th>{% if est_admin %}<th class="actions">Actions</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for i in inscriptions %}
+        <tr>
+            {% if not est_etudiant %}<td data-label="Étudiant"><a class="cellule-principale" href="{{ i.etudiant.get_absolute_url }}">{{ i.etudiant.nom_complet }}</a><span class="sous-ligne">{{ i.etudiant.matricule }}</span></td>{% endif %}
+            <td data-label="Cours"><a href="{{ i.cours.get_absolute_url }}" class="cellule-principale">{{ i.cours.intitule }}</a><span class="sous-ligne">{{ i.cours.code }}</span></td>
+            <td data-label="Filière">{{ i.cours.filiere.code }}</td>
+            {% if est_etudiant %}<td data-label="Enseignant">{{ i.cours.enseignant.nom_complet }}</td>{% endif %}
+            <td data-label="Date">{{ i.date_inscription|date:"d/m/Y" }}</td>
+            {% if est_admin %}<td class="actions"><a href="{% url 'inscriptions:supprimer' i.pk %}" class="btn btn-fantome btn-sm">Annuler</a></td>{% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+    {% elif request.GET.q or request.GET.filiere or request.GET.cours %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun résultat" texte_vide="Aucune inscription ne correspond à ces critères." icone_vide='recherche' %}
+    {% elif est_etudiant %}
+        {% url 'cours:liste' as lien %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucune inscription" texte_vide="Choisissez les cours que vous suivez parmi ceux de votre filière." lien_vide=lien libelle_vide="Parcourir les cours" icone_vide='inscriptions' %}
+    {% else %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucune inscription" texte_vide="Les inscriptions des étudiants aux cours apparaîtront ici." icone_vide='inscriptions' %}
+    {% endif %}
+</section>
+{% endblock %}

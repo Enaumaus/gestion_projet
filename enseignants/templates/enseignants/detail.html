@@ -1,0 +1,41 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{{ enseignant.nom_complet }}{% endblock %}
+{% block fil %}Enseignants · {{ enseignant.nom_complet }}{% endblock %}
+{% block content %}
+<a href="{% url 'enseignants:liste' %}" class="lien-retour">{% icone 'retour' 16 %} Tous les enseignants</a>
+<div class="page-entete">
+    <div><h1>{{ enseignant.nom_complet }}</h1><p>{{ enseignant.specialite }}</p></div>
+    <div class="page-actions">
+        <a href="{% url 'cours:ajouter' %}?enseignant={{ enseignant.pk }}" class="btn btn-secondaire">{% icone 'plus' 16 %} Affecter un nouveau cours</a>
+        <a href="{% url 'enseignants:modifier' enseignant.pk %}" class="btn btn-secondaire">{% icone 'modifier' 16 %} Modifier</a>
+        <a href="{% url 'enseignants:supprimer' enseignant.pk %}" class="btn btn-secondaire">{% icone 'supprimer' 16 %} Supprimer</a>
+    </div>
+</div>
+<div class="grille-2">
+    <section class="panneau">
+        <div class="panneau-entete"><h2>Cours affectés ({{ cours|length }})</h2></div>
+        {% if cours %}
+        <table class="donnees empilable">
+            <thead><tr><th>Cours</th><th>Filière</th><th class="num">Volume</th><th class="num">Inscrits</th></tr></thead>
+            <tbody>{% for c in cours %}
+            <tr><td data-label="Cours"><a class="cellule-principale" href="{{ c.get_absolute_url }}">{{ c.intitule }}</a><span class="sous-ligne">{{ c.code }}</span></td><td data-label="Filière">{{ c.filiere.code }}</td><td data-label="Volume" class="num">{{ c.volume_horaire }} h</td><td data-label="Inscrits" class="num">{{ c.nb_inscrits }}</td></tr>
+            {% endfor %}</tbody>
+        </table>
+        {% else %}
+            {% include 'partials/etat_vide.html' with titre_vide="Aucun cours affecté" texte_vide="Affectez un cours depuis le formulaire de cours." icone_vide='cours' %}
+        {% endif %}
+    </section>
+    <section class="panneau">
+        <div class="panneau-entete"><h2>Informations</h2></div>
+        <div class="panneau-corps">
+            <dl class="def">
+                <dt>Matricule</dt><dd>{{ enseignant.matricule }}</dd>
+                <dt>Compte</dt><dd>@{{ enseignant.user.username }}</dd>
+                <dt>Email</dt><dd>{{ enseignant.email|default:"Non renseigné" }}</dd>
+                <dt>Téléphone</dt><dd>{{ enseignant.telephone|default:"Non renseigné" }}</dd>
+            </dl>
+        </div>
+    </section>
+</div>
+{% endblock %}

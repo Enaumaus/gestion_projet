@@ -1,0 +1,19 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{{ titre }}{% endblock %}
+{% block fil %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="formulaire" style="max-width: 560px;">
+    {% if retour_url %}<a href="{{ retour_url }}" class="lien-retour">{% icone 'retour' 16 %} Retour</a>{% endif %}
+    <div class="panneau panneau-corps">
+        <h1 style="font-size: 1.4rem;">{{ titre }}</h1>
+        <p style="margin: 10px 0 6px;">Vous allez supprimer <strong>{{ object }}</strong>.</p>
+        <p class="muet">{{ avertissement }}</p>
+        <form method="POST" class="form-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">{% icone 'supprimer' 16 %} Confirmer la suppression</button>
+            {% if retour_url %}<a href="{{ retour_url }}" class="btn btn-secondaire">Annuler</a>{% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}

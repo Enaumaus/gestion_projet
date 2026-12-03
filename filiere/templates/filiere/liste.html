@@ -1,0 +1,49 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Filières{% endblock %}
+{% block fil %}Gestion académique · Filières{% endblock %}
+{% block content %}
+<div class="page-entete">
+    <div><h1>Filières</h1><p>Les parcours de l'établissement. Chaque cours et chaque étudiant appartiennent à une filière.</p></div>
+    <a href="{% url 'filiere:ajouter' %}" class="btn btn-primaire">{% icone 'plus' 16 %} Nouvelle filière</a>
+</div>
+<section class="panneau">
+    <form method="GET" class="filtres" data-sans-chargement>
+        <label class="champ-recherche">{% icone 'recherche' 16 %}<span class="sr-only">Rechercher</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Rechercher par code ou intitulé"></label>
+        <select name="statut" aria-label="Statut" onchange="this.form.submit()">
+            <option value="">Tous les statuts</option>
+            {% for v, l in statuts %}<option value="{{ v }}" {% if request.GET.statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondaire">Filtrer</button>
+        {% if request.GET.q or request.GET.statut %}<a href="{% url 'filiere:liste' %}" class="btn btn-fantome">Réinitialiser</a>{% endif %}
+    </form>
+    {% if filieres %}
+    <div class="table-defile">
+    <table class="donnees empilable">
+        <thead><tr><th>Code</th><th>Intitulé</th><th>Statut</th><th class="num">Cours</th><th class="num">Étudiants</th><th class="actions">Actions</th></tr></thead>
+        <tbody>
+        {% for f in filieres %}
+        <tr>
+            <td data-label="Code"><span class="code">{{ f.code }}</span></td>
+            <td data-label="Intitulé"><a class="cellule-principale" href="{{ f.get_absolute_url }}">{{ f.intitule }}</a></td>
+            <td data-label="Statut">{% if f.est_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-off">Inactive</span>{% endif %}</td>
+            <td data-label="Cours" class="num">{{ f.nb_cours }}</td>
+            <td data-label="Étudiants" class="num">{{ f.nb_etudiants }}</td>
+            <td class="actions">
+                <a href="{% url 'filiere:modifier' f.pk %}" class="btn btn-fantome btn-sm" title="Modifier">{% icone 'modifier' 15 %}<span class="sr-only">Modifier</span></a>
+                <a href="{% url 'filiere:supprimer' f.pk %}" class="btn btn-fantome btn-sm" title="Supprimer">{% icone 'supprimer' 15 %}<span class="sr-only">Supprimer</span></a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+    {% elif request.GET.q or request.GET.statut %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucun résultat" texte_vide="Aucune filière ne correspond à ces critères. Modifiez la recherche ou réinitialisez les filtres." icone_vide='recherche' %}
+    {% else %}
+        {% url 'filiere:ajouter' as lien %}
+        {% include 'partials/etat_vide.html' with titre_vide="Aucune filière" texte_vide="Créez la première filière pour y rattacher des cours et des étudiants." lien_vide=lien libelle_vide="Créer une filière" icone_vide='filiere' %}
+    {% endif %}
+</section>
+{% endblock %}

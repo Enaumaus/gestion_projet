@@ -1,0 +1,88 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{{ cours.intitule }}{% endblock %}
+{% block fil %}Cours · {{ cours.code }}{% endblock %}
+{% block content %}
+<a href="{% url 'cours:liste' %}" class="lien-retour">{% icone 'retour' 16 %} {% if est_etudiant %}Cours de ma filière{% elif est_enseignant %}Mes cours{% else %}Tous les cours{% endif %}</a>
+<div class="page-entete">
+    <div>
+        <h1>{{ cours.intitule }}</h1>
+        <p><span class="code">{{ cours.code }}</span> · {{ cours.filiere.intitule }} · {{ cours.volume_horaire }} h
+            {% if not est_etudiant %} · {% if cours.est_actif %}<span class="badge badge-ok">Actif</span>{% else %}<span class="badge badge-off">Inactif</span>{% endif %}{% endif %}</p>
+    </div>
+    <div class="page-actions">
+        {% if est_admin %}
+            <a href="{% url 'cours:modifier' cours.pk %}" class="btn btn-secondaire">{% icone 'modifier' 16 %} Modifier</a>
+            <a href="{% url 'cours:supprimer' cours.pk %}" class="btn btn-secondaire">{% icone 'supprimer' 16 %} Supprimer</a>
+        {% endif %}
+        {% if peut_gerer_notes %}
+            <a href="{% url 'evaluations:ajouter' %}?cours={{ cours.pk }}" class="btn btn-primaire">{% icone 'plus' 16 %} Nouvelle évaluation</a>
+        {% endif %}
+        {% if est_etudiant %}
+            {% if inscription %}
+                <span class="badge badge-ok" style="padding: 7px 12px;">{% icone 'succes' 15 %} Inscrit(e) depuis le {{ inscription.date_inscription|date:"d/m/Y" }}</span>
+            {% else %}
+                <form method="POST" action="{% url 'cours:s_inscrire' cours.pk %}">{% csrf_token %}<button type="submit" class="btn btn-primaire">{% icone 'inscriptions' 16 %} M'inscrire à ce cours</button></form>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="grille-2">
+    <div class="colonne">
+    {% if est_etudiant %}
+        <section class="panneau">
+            <div class="panneau-entete"><h2>Mes notes dans ce cours</h2></div>
+            {% if mes_notes %}
+            <table class="donnees empilable">
+                <thead><tr><th>Évaluation</th><th>Date</th><th class="num">Note</th></tr></thead>
+                <tbody>{% for n in mes_notes %}
+                <tr><td data-label="Évaluation"><span class="cellule-principale">{{ n.evaluation.intitule }}</span><span class="sous-ligne">{{ n.evaluation.get_type_display }}{% if n.commentaire %} · {{ n.commentaire }}{% endif %}</span></td><td data-label="Date">{{ n.evaluation.date|date:"d/m/Y" }}</td><td data-label="Note" class="num"><span class="note {{ n.valeur|classe_note:n.evaluation.bareme }}">{{ n.valeur|floatformat:"-2" }}/{{ n.evaluation.bareme }}</span></td></tr>
+                {% endfor %}</tbody>
+            </table>
+            {% elif inscription %}
+                {% include 'partials/etat_vide.html' with titre_vide="Pas encore de note" texte_vide="Vos notes de ce cours apparaîtront ici après leur saisie." icone_vide='notes' %}
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Vous n'êtes pas inscrit(e)" texte_vide="Inscrivez-vous pour suivre ce cours et recevoir vos notes." icone_vide='inscriptions' %}
+            {% endif %}
+        </section>
+    {% else %}
+        <section class="panneau">
+            <div class="panneau-entete"><div><h2>Étudiants inscrits ({{ inscriptions|length }})</h2></div>{% if est_admin %}<a href="{% url 'inscriptions:ajouter' %}?cours={{ cours.pk }}" class="btn btn-fantome btn-sm">{% icone 'plus' 15 %} Inscrire</a>{% endif %}</div>
+            {% if inscriptions %}
+            <table class="donnees empilable">
+                <thead><tr><th>Étudiant</th><th>Matricule</th><th>Inscrit(e) le</th></tr></thead>
+                <tbody>{% for i in inscriptions %}
+                <tr><td data-label="Étudiant"><a class="cellule-principale" href="{{ i.etudiant.get_absolute_url }}">{{ i.etudiant.nom_complet }}</a></td><td data-label="Matricule"><span class="code">{{ i.etudiant.matricule }}</span></td><td data-label="Inscrit(e) le">{{ i.date_inscription|date:"d/m/Y" }}</td></tr>
+                {% endfor %}</tbody>
+            </table>
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Aucun inscrit" texte_vide="Aucun étudiant n'est encore inscrit à ce cours." icone_vide='etudiants' %}
+            {% endif %}
+        </section>
+        <section class="panneau">
+            <div class="panneau-entete"><h2>Évaluations ({{ evaluations|length }})</h2></div>
+            {% if evaluations %}
+            <ul class="liste">{% for ev in evaluations %}
+                <li><div><a href="{{ ev.get_absolute_url }}" class="liste-titre">{{ ev.intitule }}</a><span class="sous-ligne">{{ ev.get_type_display }} · {{ ev.date|date:"j M Y" }} · sur {{ ev.bareme }}</span></div>
+                <span class="badge {% if ev.nb_notes >= inscriptions|length and ev.nb_notes %}badge-ok{% else %}badge-alerte{% endif %}">{{ ev.nb_notes }}/{{ inscriptions|length }} notes</span></li>
+            {% endfor %}</ul>
+            {% else %}
+                {% include 'partials/etat_vide.html' with titre_vide="Aucune évaluation" texte_vide="Créez un devoir, un examen ou un projet pour ce cours." icone_vide='evaluations' %}
+            {% endif %}
+        </section>
+    {% endif %}
+    </div>
+    <section class="panneau">
+        <div class="panneau-entete"><h2>À propos du cours</h2></div>
+        <div class="panneau-corps">
+            {% if cours.description %}<p class="texte-long" style="margin-bottom: 18px;">{{ cours.description }}</p>{% endif %}
+            <dl class="def">
+                <dt>Enseignant</dt><dd>{{ cours.enseignant.nom_complet }}{% if cours.enseignant.email %}<span class="sous-ligne"><a href="mailto:{{ cours.enseignant.email }}">{{ cours.enseignant.email }}</a></span>{% endif %}</dd>
+                <dt>Filière</dt><dd>{{ cours.filiere.intitule }}</dd>
+                <dt>Volume horaire</dt><dd>{{ cours.volume_horaire }} heures</dd>
+            </dl>
+        </div>
+    </section>
+</div>
+{% endblock %}

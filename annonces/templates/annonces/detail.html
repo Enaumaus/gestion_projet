@@ -1,0 +1,23 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}{{ annonce.titre }}{% endblock %}
+{% block fil %}Annonces · {{ annonce.titre }}{% endblock %}
+{% block content %}
+<a href="{% url 'annonces:liste' %}" class="lien-retour">{% icone 'retour' 16 %} Toutes les annonces</a>
+<article class="panneau panneau-corps" style="max-width: 820px;">
+    <div class="page-entete" style="margin-bottom: 8px;">
+        <h1>{{ annonce.titre }}</h1>
+        {% if est_admin %}<div class="page-actions">
+            <a href="{% url 'annonces:modifier' annonce.pk %}" class="btn btn-secondaire btn-sm">{% icone 'modifier' 15 %} Modifier</a>
+            <a href="{% url 'annonces:supprimer' annonce.pk %}" class="btn btn-secondaire btn-sm">{% icone 'supprimer' 15 %} Supprimer</a>
+        </div>{% endif %}
+    </div>
+    <div class="annonce-meta" style="margin-bottom: 18px;">
+        <span>{% icone 'calendrier' 14 %}</span><span>{{ annonce.date_publication|date:"j F Y à H:i" }}</span>
+        <span>Pour : {{ annonce.get_cible_display|lower }}</span>
+        {% if annonce.auteur %}<span>Par {{ annonce.auteur.get_full_name|default:annonce.auteur.username }}</span>{% endif %}
+        {% if est_admin and not annonce.publiee %}<span class="badge badge-off">Brouillon</span>{% endif %}
+    </div>
+    <div class="texte-long" style="color: var(--encre);">{{ annonce.contenu }}</div>
+</article>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'layouts/app.html' %}
+{% load ui %}
+{% block title %}Mes notes{% endblock %}
+{% block fil %}Ma scolarité · Mes notes{% endblock %}
+{% block content %}
+<div class="page-entete">
+    <div><h1>Mes notes</h1><p>Votre relevé, par cours. Les moyennes sont ramenées sur 20.</p></div>
+</div>
+<div class="bande">
+    <div class="bande-item"><div class="bande-valeur">{% if moyenne_generale is None %}—{% else %}{{ moyenne_generale|floatformat:2 }}{% endif %}</div><div class="bande-libelle">Moyenne générale / 20</div></div>
+    <div class="bande-item"><div class="bande-valeur">{{ nb_notes }}</div><div class="bande-libelle">Note{{ nb_notes|pluralize }} reçue{{ nb_notes|pluralize }}</div></div>
+    <div class="bande-item"><div class="bande-valeur">{{ synthese|length }}</div><div class="bande-libelle">Cours évalué{{ synthese|length|pluralize }}</div></div>
+</div>
+{% for bloc in synthese %}
+<section class="panneau">
+    <div class="panneau-entete">
+        <div><h2>{{ bloc.cours.intitule }}</h2><p>{{ bloc.cours.code }} · {{ bloc.cours.enseignant.nom_complet }}</p></div>
+        <span class="note {{ bloc.moyenne|classe_note }}">{{ bloc.moyenne|floatformat:2 }}/20</span>
+    </div>
+    <table class="donnees empilable">
+        <thead><tr><th>Évaluation</th><th>Type</th><th>Date</th><th>Commentaire</th><th class="num">Note</th></tr></thead>
+        <tbody>{% for n in bloc.notes %}
+        <tr>
+            <td data-label="Évaluation" class="cellule-principale">{{ n.evaluation.intitule }}</td>
+            <td data-label="Type">{{ n.evaluation.get_type_display }}</td>
+            <td data-label="Date">{{ n.evaluation.date|date:"d/m/Y" }}</td>
+            <td data-label="Commentaire" class="muet">{{ n.commentaire|default:"—" }}</td>
+            <td data-label="Note" class="num"><span class="note {{ n.valeur|classe_note:n.evaluation.bareme }}">{{ n.valeur|floatformat:"-2" }}/{{ n.evaluation.bareme }}</span></td>
+        </tr>
+        {% endfor %}</tbody>
+    </table>
+</section>
+{% empty %}
+<section class="panneau">
+    {% include 'partials/etat_vide.html' with titre_vide="Pas encore de note" texte_vide="Vos notes apparaîtront ici dès que vos enseignants les auront saisies." icone_vide='notes' %}
+</section>
+{% endfor %}
+{% endblock %}

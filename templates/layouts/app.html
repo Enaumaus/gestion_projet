@@ -1,0 +1,72 @@
+{% extends 'layouts/base.html' %}
+{% load ui %}
+{% block body %}
+{% with app=request.resolver_match.app_name url=request.resolver_match.url_name %}
+<div class="app">
+    <aside class="barre" id="barre" aria-label="Menu">
+        <a href="{% url 'tableau_de_bord' %}" class="marque"><span class="marque-logo">E</span><span class="marque-nom">{{ PLATEFORME_NOM }}</span></a>
+
+        <nav class="nav-groupe">
+            <a href="{% url 'tableau_de_bord' %}" class="nav-lien {% if url == 'tableau_de_bord' %}actif{% endif %}">{% icone 'tableau' %} Tableau de bord</a>
+            <a href="{% url 'annonces:liste' %}" class="nav-lien {% if app == 'annonces' %}actif{% endif %}">{% icone 'annonces' %} Annonces</a>
+        </nav>
+
+        {% if est_admin %}
+        <nav class="nav-groupe">
+            <div class="nav-titre">Gestion académique</div>
+            <a href="{% url 'filiere:liste' %}" class="nav-lien {% if app == 'filiere' %}actif{% endif %}">{% icone 'filiere' %} Filières</a>
+            <a href="{% url 'cours:liste' %}" class="nav-lien {% if app == 'cours' %}actif{% endif %}">{% icone 'cours' %} Cours</a>
+            <a href="{% url 'enseignants:liste' %}" class="nav-lien {% if app == 'enseignants' %}actif{% endif %}">{% icone 'enseignants' %} Enseignants</a>
+            <a href="{% url 'etudiants:liste' %}" class="nav-lien {% if app == 'etudiants' %}actif{% endif %}">{% icone 'etudiants' %} Étudiants</a>
+            <a href="{% url 'inscriptions:liste' %}" class="nav-lien {% if app == 'inscriptions' %}actif{% endif %}">{% icone 'inscriptions' %} Inscriptions</a>
+            <a href="{% url 'evaluations:liste' %}" class="nav-lien {% if app == 'evaluations' %}actif{% endif %}">{% icone 'evaluations' %} Évaluations</a>
+        </nav>
+        {% elif est_enseignant %}
+        <nav class="nav-groupe">
+            <div class="nav-titre">Enseignement</div>
+            <a href="{% url 'cours:liste' %}" class="nav-lien {% if app == 'cours' %}actif{% endif %}">{% icone 'cours' %} Mes cours</a>
+            <a href="{% url 'etudiants:liste' %}" class="nav-lien {% if app == 'etudiants' %}actif{% endif %}">{% icone 'etudiants' %} Mes étudiants</a>
+            <a href="{% url 'evaluations:liste' %}" class="nav-lien {% if app == 'evaluations' %}actif{% endif %}">{% icone 'evaluations' %} Évaluations et notes</a>
+        </nav>
+        {% elif est_etudiant %}
+        <nav class="nav-groupe">
+            <div class="nav-titre">Ma scolarité</div>
+            <a href="{% url 'cours:liste' %}" class="nav-lien {% if app == 'cours' %}actif{% endif %}">{% icone 'cours' %} Cours de ma filière</a>
+            <a href="{% url 'inscriptions:liste' %}" class="nav-lien {% if app == 'inscriptions' %}actif{% endif %}">{% icone 'inscriptions' %} Mes inscriptions</a>
+            <a href="{% url 'evaluations:mes_notes' %}" class="nav-lien {% if url == 'mes_notes' %}actif{% endif %}">{% icone 'notes' %} Mes notes</a>
+        </nav>
+        {% endif %}
+
+        <div class="barre-pied">
+            <a href="{% url 'profil' %}" class="nav-lien {% if url == 'profil' %}actif{% endif %}">{% icone 'profil' %} Mon profil</a>
+            {% if user.is_superuser %}<a href="{% url 'admin:index' %}" class="nav-lien">{% icone 'admin' %} Administration Django</a>{% endif %}
+            <form method="POST" action="{% url 'deconnexion' %}" data-sans-chargement>
+                {% csrf_token %}
+                <button type="submit" class="nav-lien">{% icone 'deconnexion' %} Se déconnecter</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="principal">
+        <header class="entete">
+            <div class="entete-gauche">
+                <button type="button" class="bouton-menu" data-menu aria-controls="barre" aria-expanded="false">{% icone 'menu' 20 %}<span class="sr-only">Ouvrir le menu</span></button>
+                <span class="fil">{% block fil %}{% endblock %}</span>
+            </div>
+            <a href="{% url 'profil' %}" class="utilisateur" style="color: inherit; text-decoration: none;">
+                <span class="utilisateur-texte">
+                    <span class="utilisateur-nom">{{ user.get_full_name|default:user.username }}</span><br>
+                    <span class="utilisateur-role">{{ role_libelle }}</span>
+                </span>
+                <span class="avatar">{{ user|initiales }}</span>
+            </a>
+        </header>
+        <main class="contenu" id="contenu">
+            {% include 'partials/messages.html' %}
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="pied">© 2026 {{ PLATEFORME_NOM }}</footer>
+    </div>
+</div>
+{% endwith %}
+{% endblock %}
