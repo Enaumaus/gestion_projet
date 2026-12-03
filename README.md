@@ -71,9 +71,5 @@ python manage.py test
 | Évaluations et notes | `evaluations` | Devoir, examen, projet ; saisie des notes par l'enseignant du cours ; barème vérifié |
 | Annonces | `annonces` | Publication par l'administration, ciblage (tous, étudiants, enseignants), brouillons, épinglage |
 
-Le dossier `gestion_etablissement/` contient le TP de POO Python (CSC 242), indépendant du site.
-
-## Documentation
-
 - `docs/RAPPORT.md` : architecture, modèles et relations, rôles, règles d'accès, tests.
 - `captures/` : interfaces principales et scénarios d'accès (bureau, tablette, téléphone).
